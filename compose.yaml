@@ -1,0 +1,45 @@
+services:
+  # Service untuk PHP (Aplikasi)
+  app:
+    build:
+      context: ./php
+      dockerfile: Dockerfile
+    container_name: belajar-app
+    restart: unless-stopped
+    working_dir: /var/www/html
+    volumes:
+      - ./src:/var/www/html
+    networks:
+      - belajar-network
+
+  # Service untuk Web Server (Nginx)
+  nginx:
+    image: nginx:stable-alpine
+    container_name: belajar-nginx
+    restart: unless-stopped
+    ports:
+      - "8000:80"
+    volumes:
+      - ./src:/var/www/html
+      - ./nginx/default.conf:/etc/nginx/conf.d/default.conf
+    depends_on:
+      - app
+    networks:
+      - belajar-network
+
+  # Service untuk Database
+  db:
+    image: mariadb:10.11
+    container_name: belajar-db
+    restart: unless-stopped
+    environment:
+      MYSQL_DATABASE: belajar_platform
+      MYSQL_ROOT_PASSWORD: root
+    volumes:
+      - ./db:/var/lib/mysql
+    networks:
+      - belajar-network
+
+networks:
+  belajar-network:
+    driver: bridge
